@@ -4,4 +4,4 @@ wikipedia-api
 numpy
 torch
 pyvis
-networkx
+pytest
