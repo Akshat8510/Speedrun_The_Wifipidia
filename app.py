@@ -72,11 +72,17 @@ def _render_graph(path):
 
 
 def _display_metrics(result):
-    """Show algorithm performance metrics in a compact row."""
-    col_a, col_b, col_c = st.columns(3)
-    col_a.metric("Path length",      len(result.path) - 1 if result.path else "—")
-    col_b.metric("Nodes explored",   result.nodes_explored)
-    col_c.metric("Time (s)",         f"{result.elapsed_seconds:.2f}")
+    """Show algorithm performance metrics."""
+    col_a, col_b, col_c, col_d = st.columns(4)
+    col_a.metric("Path length",        len(result.path) - 1 if result.path else "—")
+    col_b.metric("Nodes expanded",     result.nodes_explored)
+    col_c.metric("Nodes discovered",   result.nodes_discovered)
+    col_d.metric("Time (s)",           f"{result.elapsed_seconds:.2f}")
+
+    col_e, col_f, col_g = st.columns(3)
+    col_e.metric("Duplicates skipped", result.duplicates_skipped)
+    col_f.metric("Max frontier size",  result.max_frontier_size)
+    col_g.metric("Stop reason",        result.stop_reason)
 
 
 def _run_and_display(algo: str, start_title: str, target_title: str,
