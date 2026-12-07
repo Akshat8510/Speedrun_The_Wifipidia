@@ -570,6 +570,8 @@ class TestSearchResult:
             algo_model = model if algo in ALGORITHMS_REQUIRING_MODEL else None
             result = run(algo, "A", "TARGET", wiki, algo_model, max_steps=20, max_links=10)
             assert result.elapsed_seconds >= 0.0
+            assert result.fetch_time_seconds >= 0.0
+            assert result.fetch_time_seconds <= result.elapsed_seconds
 
     def test_path_is_contiguous_in_graph(self, wiki, model):
         """Every step in the returned path must be a valid edge in GRAPH."""

@@ -1,5 +1,7 @@
 # src/scraper.py
 import logging
+from typing import Dict, List, Optional
+
 import wikipediaapi
 
 logger = logging.getLogger(__name__)
@@ -40,3 +42,43 @@ def get_valid_links(page_obj):
     except Exception as e:
         logger.warning("Failed to retrieve links for page '%s': %s", page_obj.title, e)
     return links
+
+
+# ---------------------------------------------------------------------------
+# Page-level link cache
+# ---------------------------------------------------------------------------
+
+class LinkCache:
+    """In-memory cache mapping canonical article title → filtered link list.
+
+    One cache instance should be created per search session (or shared across
+    all algorithms in a compare-all run) so that each Wikipedia page is fetched
+    at most once per session regardless of how many algorithms visit it.
+
+    The cache stores the full unsliced link list.  Callers apply their own
+    max_links slice so the cache remains useful regardless of the caller's limit.
+
+    Thread safety: not thread-safe.  Streamlit runs each user session in a
+    single thread, so this is acceptable.
+    """
+
+    def __init__(self):
+        self._store: Dict[str, List[str]] = {}
+        self.hits   = 0   # number of times a cached result was returned
+        self.misses = 0   # number of live API calls made
+
+    def get_links(self, wiki, title: str) -> List[str]:
+        """Return filtered links for *title*, fetching from Wikipedia if needed."""
+        if title in self._store:
+            self.hits += 1
+            return self._store[title]
+
+        self.misses += 1
+        page = wiki.page(title)
+        links = get_valid_links(page)
+        self._store[title] = links
+        logger.debug("Cache miss for '%s': fetched %d links", title, len(links))
+        return links
+
+    def __len__(self):
+        return len(self._store)
